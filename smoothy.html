@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مغامرة سموذي: الأشكال والأبعاد</title>
+<style>
+:root{--ink:#24304a;--purple:#6655c7;--mint:#d8f7ec;--pink:#ffe1ed;--sky:#dff2ff;--gold:#ffe9a8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#f5f0ff,#e8f8ff);color:var(--ink);min-height:100vh}
+.wrap{max-width:1000px;margin:auto;padding:18px}
+.hero{background:#fff;border-radius:24px;padding:22px;text-align:center;box-shadow:0 8px 24px #4338ca14;border:2px solid #fff}
+h1{margin:0 0 8px;color:#5a48bd;font-size:clamp(24px,4vw,38px)}
+.sub{margin:0;color:#59657b}
+.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pill{background:#f0edff;border-radius:99px;padding:8px 14px;font-weight:bold}
+.panel{background:#fff;border-radius:20px;padding:20px;margin-top:16px;box-shadow:0 5px 18px #24304a10}
+h2{margin:0 0 12px;font-size:22px}
+.progress{height:10px;background:#eceaf7;border-radius:20px;overflow:hidden;margin:12px 0}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#6b5bd2,#39c8a2);transition:width .3s}
+.question{font-size:20px;font-weight:bold;line-height:1.7;margin:8px 0 16px}
+.visual{min-height:170px;display:flex;align-items:center;justify-content:center;background:#f8f9ff;border-radius:16px;margin:10px 0 16px;padding:16px}
+.shape{display:block}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+button{font:inherit;cursor:pointer;border:0;border-radius:13px;padding:12px 14px;font-weight:bold;transition:transform .12s,filter .12s}
+button:hover{filter:brightness(.98);transform:translateY(-1px)}
+.option{background:#f0edff;color:#342c71;border:2px solid transparent}
+.option:focus{outline:3px solid #8e80f0}
+.option.correct{background:#d8f7e7;border-color:#32a66d}
+.option.wrong{background:#ffe2e2;border-color:#e46a6a}
+#feedback{min-height:28px;margin-top:12px;font-weight:bold}
+.primary{background:#6554c7;color:white}
+.secondary{background:#e8eaf2;color:#343d53}
+.hidden{display:none!important}
+.term{direction:ltr;display:inline-block;font-weight:900;color:#5a48bd;font-size:1.1em}
+.matchgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.matchbox{background:#f8f9ff;border-radius:14px;padding:12px}
+.matchbox button{width:100%;margin:5px 0;background:#e8f4ff;color:#1d4770}
+.matchbox button.selected{background:#fff0b8;outline:2px solid #e1ad2e}
+.matchbox button.done{background:#d8f7e7;color:#17633d}
+.dimensions{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.dim-card{background:#f8f9ff;border-radius:16px;padding:14px}
+.dim-card svg{width:100%;height:150px}
+.inputrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input{width:100px;padding:10px;border:2px solid #d7d9e8;border-radius:10px;font:inherit}
+footer{text-align:center;padding:18px;color:#69748a;font-size:13px}
+@media(max-width:600px){.wrap{padding:10px}.panel{padding:14px}.matchgrid{grid-template-columns:1fr}.question{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<h1>🍓 مغامرة سموذي: الأشكال والأبعاد</h1>
+<p class="sub">تعلّم المفاهيم، اختر الإجابة، واجمع النجوم!</p>
+<div class="stats"><span class="pill">⭐ النقاط: <b id="score">0</b></span><span class="pill">🎯 السؤال: <b id="step">1</b> / 8</span></div>
+<div class="progress"><div id="bar"></div></div>
+</header>
+
+<section class="panel" id="quiz">
+<h2>المرحلة الأولى: تحدّي المفاهيم</h2>
+<div class="question" id="qtext"></div>
+<div class="visual" id="visual"></div>
+<div class="options" id="options"></div>
+<div id="feedback" aria-live="polite"></div>
+<div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="primary hidden" id="next">السؤال التالي ←</button></div>
+</section>
+
+<section class="panel hidden" id="match">
+<h2>المرحلة الثانية: طابق الكلمة مع الشكل</h2>
+<p>اختَر كلمة من العمود الأيمن، ثم الشكل المطابق لها من العمود الآخر.</p>
+<div class="matchgrid">
+<div class="matchbox" id="words"><h3>الكلمات</h3></div>
+<div class="matchbox" id="pictures"><h3>الأشكال</h3></div>
+</div>
+<div id="matchfeedback" aria-live="polite" style="margin-top:12px;font-weight:bold"></div>
+<button class="primary hidden" id="finishmatch">إنهاء النشاط</button>
+</section>
+
+<section class="panel hidden" id="dimensions">
+<h2>المرحلة الثالثة: اكتشف Width و Height</h2>
+<p>تذكّر: <b class="term">width</b> هو العرض (من اليسار إلى اليمين)، و<b class="term">height</b> هو الارتفاع (من الأعلى إلى الأسفل).</p>
+<div class="dimensions">
+<div class="dim-card">
+<h3>📏 Width — العرض</h3>
+<svg viewBox="0 0 260 150" role="img" aria-label="العرض من اليسار إلى اليمين"><rect x="55" y="45" width="150" height="65" rx="5" fill="#dff2ff" stroke="#397db6" stroke-width="3"/><path d="M55 128 H205 M55 121 V135 M205 121 V135" stroke="#397db6" stroke-width="3"/><text x="130" y="145" font-size="14" text-anchor="middle" fill="#24517b">WIDTH</text></svg>
+<p>العرض يقيس المسافة الأفقية.</p>
+</div>
+<div class="dim-card">
+<h3>📐 Height — الارتفاع</h3>
+<svg viewBox="0 0 260 150" role="img" aria-label="الارتفاع من الأعلى إلى الأسفل"><rect x="85" y="20" width="90" height="105" rx="5" fill="#ffe1ed" stroke="#b84779" stroke-width="3"/><path d="M55 20 V125 M48 20 H62 M48 125 H62" stroke="#b84779" stroke-width="3"/><text x="40" y="76" font-size="13" text-anchor="middle" fill="#8b2854" transform="rotate(-90 40 76)">HEIGHT</text></svg>
+<p>الارتفاع يقيس المسافة الرأسية.</p>
+</div>
+</div>
+<div class="question">سؤال سريع: إذا كان المستطيل أعرض من ارتفاعه، فأي بُعد يكون أكبر؟</div>
+<div class="options" id="dimoptions"><button class="option" data-answer="width">Width</button><button class="option" data-answer="height">Height</button></div>
+<div id="dimfeedback" aria-live="polite" style="margin-top:12px;font-weight:bold"></div>
+<button class="primary hidden" id="restart">🔁 أعِد النشاط</button>
+</section>
+<footer>نشاط تعليمي تفاعلي لمفاهيم سموذي — الأشكال والأبعاد</footer>
+</div>
+<script>
+const qs=[
+ {q:'أي كلمة تمثل شكلًا بيضاويًا؟',term:'ellipse',shape:'ellipse',opts:[['ellipse','ellipse'],['rectangle','rectangle'],['circle','circle']],a:'ellipse',why:'Ellipse هو الشكل البيضاوي.'},
+ {q:'أي كلمة تمثل المستطيل؟',term:'rectangle',shape:'rect',opts:[['triangle','triangle'],['rectangle','rectangle'],['ellipse','ellipse']],a:'rectangle',why:'Rectangle هو المستطيل.'},
+ {q:'أي كلمة تمثل المثلث؟',term:'triangle',shape:'triangle',opts:[['circle','circle'],['triangle','triangle'],['rectangle','rectangle']],a:'triangle',why:'Triangle هو المثلث.'},
+ {q:'أي كلمة تمثل الدائرة؟',term:'circle',shape:'circle',opts:[['ellipse','ellipse'],['circle','circle'],['triangle','triangle']],a:'circle',why:'Circle هي الدائرة.'},
+ {q:'ما الكلمة التي تعني العرض من اليسار إلى اليمين؟',term:'width',shape:'width',opts:[['height','height'],['width','width'],['circle','circle']],a:'width',why:'Width تعني العرض الأفقي.'},
+ {q:'ما الكلمة التي تعني الارتفاع من الأعلى إلى الأسفل؟',term:'height',shape:'height',opts:[['rectangle','rectangle'],['width','width'],['height','height']],a:'height',why:'Height تعني الارتفاع الرأسي.'},
+ {q:'أي شكل له ثلاثة أضلاع؟',term:'triangle',shape:'triangle',opts:[['rectangle','rectangle'],['triangle','triangle'],['ellipse','ellipse']],a:'triangle',why:'المثلث له ثلاثة أضلاع.'},
+ {q:'أي شكل دائري ممدود وليس دائرة كاملة؟',term:'ellipse',shape:'ellipse',opts:[['circle','circle'],['ellipse','ellipse'],['rectangle','rectangle']],a:'ellipse',why:'Ellipse بيضاوي، أما Circle فدائرة.'}
+];
+let idx=0,score=0,answered=false;
+const $=id=>document.getElementById(id);
+function svgShape(type){let inner='';if(type==='ellipse')inner='<ellipse cx="130" cy="75" rx="85" ry="48" fill="#d8f7ec" stroke="#219a79" stroke-width="4"/>';if(type==='rect')inner='<rect x="55" y="32" width="150" height="86" rx="4" fill="#dff2ff" stroke="#397db6" stroke-width="4"/>';if(type==='triangle')inner='<polygon points="130,22 215,120 45,120" fill="#ffe9a8" stroke="#c18a12" stroke-width="4"/>';if(type==='circle')inner='<circle cx="130" cy="75" r="53" fill="#ffe1ed" stroke="#b84779" stroke-width="4"/>';if(type==='width')inner='<rect x="50" y="45" width="160" height="60" fill="#dff2ff" stroke="#397db6" stroke-width="3"/><path d="M50 125 H210 M50 118 V132 M210 118 V132" stroke="#397db6" stroke-width="3"/><text x="130" y="145" text-anchor="middle" font-size="16" fill="#24517b">WIDTH</text>';if(type==='height')inner='<rect x="85" y="15" width="90" height="120" fill="#ffe1ed" stroke="#b84779" stroke-width="3"/><path d="M55 15 V135 M48 15 H62 M48 135 H62" stroke="#b84779" stroke-width="3"/><text x="40" y="78" text-anchor="middle" font-size="13" fill="#8b2854" transform="rotate(-90 40 78)">HEIGHT</text>';return '<svg class="shape" viewBox="0 0 260 150" width="260" height="150" aria-label="'+type+'">'+inner+'</svg>'}
+function render(){answered=false;$('step').textContent=idx+1;$('bar').style.width=(idx/8*100)+'%';const q=qs[idx];$('qtext').innerHTML=q.q+' <span class="term">('+q.term+')</span>';$('visual').innerHTML=svgShape(q.shape);$('feedback').textContent='';$('next').classList.add('hidden');$('options').innerHTML='';q.opts.sort(()=>Math.random()-.5).forEach(([label,val])=>{let b=document.createElement('button');b.className='option';b.textContent=label;b.onclick=()=>choose(b,val);$('options').appendChild(b)})}
+function choose(btn,val){if(answered)return;answered=true;let q=qs[idx];document.querySelectorAll('#options .option').forEach(b=>{b.disabled=true;if(b.textContent===q.a)b.classList.add('correct')});if(val===q.a){score+=10;$('score').textContent=score;$('feedback').textContent='أحسنت! ⭐ '+q.why;$('feedback').style.color='#188354'}else{$('feedback').textContent='حاول مرة أخرى في السؤال القادم. الإجابة الصحيحة: '+q.a;$('feedback').style.color='#b43c55';btn.classList.add('wrong')}if(idx<qs.length-1){$('next').classList.remove('hidden');$('next').textContent='السؤال التالي ←'}else{$('next').classList.remove('hidden');$('next').textContent='انتقل إلى المطابقة ←'}}
+$('next').onclick=()=>{if(idx<qs.length-1){idx++;render()}else{$('quiz').classList.add('hidden');$('match').classList.remove('hidden');renderMatch()}};
+const pairs=[['ellipse','بيضاوي'],['rectangle','مستطيل'],['triangle','مثلث'],['circle','دائرة']];
+let selectedWord=null,matched=new Set();
+function renderMatch(){let w=$('words'),p=$('pictures');w.innerHTML='<h3>الكلمات</h3>';p.innerHTML='<h3>الأشكال</h3>';matched.clear();selectedWord=null;[...pairs].sort(()=>Math.random()-.5).forEach(([en,ar])=>{let b=document.createElement('button');b.textContent=en;b.dataset.en=en;b.onclick=()=>{selectedWord=en;document.querySelectorAll('#words button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')};w.appendChild(b)});[...pairs].sort(()=>Math.random()-.5).forEach(([en,ar])=>{let b=document.createElement('button');b.innerHTML=svgMini(en)+' '+ar;b.dataset.match=en;b.onclick=()=>{if(!selectedWord||b.classList.contains('done'))return;if(selectedWord===b.dataset.match){matched.add(selectedWord);b.classList.add('done');b.disabled=true;let wb=document.querySelector('#words button[data-en="'+selectedWord+'"]');wb.classList.add('done');wb.disabled=true;$('matchfeedback').textContent='صحيح! '+selectedWord+' ✓';$('matchfeedback').style.color='#188354';selectedWord=null;document.querySelectorAll('#words button').forEach(x=>x.classList.remove('selected'));if(matched.size===pairs.length)$('finishmatch').classList.remove('hidden')}else{$('matchfeedback').textContent='ليست المطابقة الصحيحة، جرّب مرة أخرى.';$('matchfeedback').style.color='#b43c55'}};p.appendChild(b)})}
+function svgMini(t){let shape=t==='ellipse'?'<ellipse cx="20" cy="12" rx="17" ry="9" fill="#b9efdc" stroke="#219a79" stroke-width="2"/>':t==='rectangle'?'<rect x="5" y="4" width="30" height="16" fill="#dff2ff" stroke="#397db6" stroke-width="2"/>':t==='triangle'?'<polygon points="20,2 37,22 3,22" fill="#ffe9a8" stroke="#c18a12" stroke-width="2"/>':'<circle cx="20" cy="12" r="10" fill="#ffe1ed" stroke="#b84779" stroke-width="2"/>';return '<svg viewBox="0 0 40 24" width="40" height="24" style="vertical-align:middle">'+shape+'</svg>'}
+$('finishmatch').onclick=()=>{$('match').classList.add('hidden');$('dimensions').classList.remove('hidden');$('bar').style.width='90%';$('step').textContent='8'};document.querySelectorAll('#dimoptions button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#dimoptions button').forEach(x=>x.disabled=true);if(b.dataset.answer==='width'){$('dimfeedback').textContent='إجابة صحيحة! Width تعني العرض. 🎉';$('dimfeedback').style.color='#188354';score+=10;$('score').textContent=score}else{$('dimfeedback').textContent='ليست الإجابة الصحيحة. جرّب تذكّر اتجاه العرض الأفقي.';$('dimfeedback').style.color='#b43c55'}$('restart').classList.remove('hidden')});$('restart').onclick=()=>{idx=0;score=0;$('score').textContent='0';$('quiz').classList.remove('hidden');$('match').classList.add('hidden');$('dimensions').classList.add('hidden');$('dimfeedback').textContent='';document.querySelectorAll('#dimoptions button').forEach(x=>x.disabled=false);$('restart').classList.add('hidden');$('finishmatch').classList.add('hidden');$('bar').style.width='0';render()};render();
+</script>
+</body>
+</html>
